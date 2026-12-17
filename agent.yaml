@@ -13,7 +13,8 @@ agents:
       - ./skills/infra
     kwargs:
       model_api: openai-completions   # pi does not start without it
-      thinking: high
+      thinking: medium                # high was too slow for the 7-minute limit
+      max_turns: 35                   # tells the model its budget and stops runaway runs
 
   # Other harnesses. Uncomment one and move it to the top.
   #
