@@ -51,18 +51,26 @@ agents:
                 settings:
                   reasoningEffort: high
 
+  # pi: runs next to opencode on every `just eval`, so you can compare.
+  # Only the FIRST entry is graded: move this block to the top to submit pi.
+  # pi has no system-prompt setting here, so the prompt lives in the
+  # engineering-workflow skill.
+  - name: pi
+    model_name: openai/gemma
+    skills:
+      - ./skills/engineering-workflow
+      - ./skills/data-quality
+      - ./skills/infra
+    kwargs:
+      model_api: openai-completions   # pi does not start without it
+      thinking: high
+
   # Other harnesses. Uncomment one and move it to the top.
   #
   # - name: claude-code
   #   model_name: gemma
   #   kwargs:
   #     append_system_prompt: "Re-run the task's own check before you finish."   # one line only
-  #
-  # - name: pi
-  #   model_name: openai/gemma
-  #   kwargs:
-  #     model_api: openai-completions   # pi does not start without it
-  #     thinking: high
   #
   # - name: custom                      # your own code, in agent/
   #   import_path: adapter.submission_agent:Submission
