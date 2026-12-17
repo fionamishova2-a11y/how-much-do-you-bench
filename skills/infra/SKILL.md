@@ -21,12 +21,15 @@ Terraform / OpenTofu
 - Do not change private resources (subnets, public IPs, databases). Run `tofu validate` or `terraform validate` before finishing.
 
 Kubernetes
-- First `kubectl get all,cm,secret,pvc,pv,ingress -n <ns> -o yaml` and read it all.
-- The live cluster can differ from the files (someone patched it by hand). Run `kubectl diff -f <files>` before applying. "Runs as it runs today" means the LIVE values are the truth: copy them into the files, never apply stale files over them.
-- Data on volumes must survive: PVCs are namespaced, PVs are not. Before deleting a PVC or namespace, set the PV `persistentVolumeReclaimPolicy: Retain`, then clear its `claimRef` so a new PVC in the new namespace can bind the same PV. Verify the files are still there.
-- Secrets: never write passwords into manifest files. Copy the Secret with kubectl (get -o json, change namespace, strip uid/resourceVersion, apply) and only reference it by name in the files.
-- Manifests in the repo must still apply cleanly afterwards: update `namespace:` everywhere, include a Namespace object, then run the deploy command again to prove it.
-- Delete the old namespace last, after verifying the new one works (pods Ready, service has endpoints).
+- Time limit is about 7 minutes: plan once, then act. List first (`kubectl get all,cm,secret,pvc -n NS`, `kubectl get pv`), then read only the objects you need with `-o yaml`. Never dump everything.
+- Drift: run `kubectl diff -f FILES`. The LIVE values are the truth ("runs as it runs today"): copy them into the files (except secret values), never apply stale files over them.
+- Moving to a new namespace, in this order:
+  1. Protect data: `kubectl patch pv PV -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'` for every bound PV.
+  2. Edit the files: new `namespace:` everywhere, add a Namespace object, pin the PVC to the old volume with `volumeName: PV`. No passwords in files.
+  3. Create the namespace, copy each Secret: `kubectl get secret S -n OLD -o json | jq '.metadata={name:.metadata.name,namespace:"NEW"}' | kubectl apply -f -`
+  4. Delete the old namespace and wait until it is gone, then free the volume: `kubectl patch pv PV --type json -p '[{"op":"remove","path":"/spec/claimRef"}]'`
+  5. `kubectl apply -f FILES`, wait for rollout, check: pod Ready, PVC Bound to the old PV, data files present, service has endpoints, old namespace gone.
+  6. Apply the files again: it must succeed and change nothing.
 
 Docker / image builds
 - A secret must not end up in ANY layer, ENV, ARG, label, build history or file, also not encoded. Removing a file in a later layer does not remove it from the image.
