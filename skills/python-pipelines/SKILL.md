@@ -28,3 +28,22 @@ description: "Use for Python ETL, DuckDB pipelines, file exports, rerunnable job
 - Verify both existing and previously absent destinations.
 - Check that unrelated files and data remain unchanged.
 - Repair failures before declaring success.
+
+
+
+## Migrations and isolated testing
+- The live database is the source of truth; historical CSV
+  files may contain stale or deleted records.
+- Never execute destructive loaders or initialization
+  scripts against a database that must be preserved.
+- Inspect scripts for DROP, DELETE, TRUNCATE,
+  CREATE OR REPLACE and full reloads before execution.
+- Test loaders against isolated databases and inputs.
+  Do not temporarily redirect production code for testing.
+- Inspect source headers and destination schema.
+- Use explicit INSERT columns and SELECT expressions.
+  Do not assume source and destination schemas match.
+- Preserve unaffected records, values, column order,
+  types, defaults and constraints.
+- Verify key sets and values, not just row counts.
+- Use transactions and verify migration idempotency.
