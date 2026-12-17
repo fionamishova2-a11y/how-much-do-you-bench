@@ -8,6 +8,7 @@ agents:
     # 2. Skills: folders with a SKILL.md, committed in this repo.
     skills:
       - ./skills/data-quality
+      - ./skills/infra
 
     # 3. Tools: MCP servers.
     # mcp_servers:
