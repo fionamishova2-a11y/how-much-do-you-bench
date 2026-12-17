@@ -1,6 +1,6 @@
 ---
 name: infra
-description: "Use for bash, cron/log jobs, git, Terraform, Kubernetes, containers, Linux services, SSH, Docker images and secrets. Behave like a careful SRE: the live system is the truth (reconcile the files with it, never apply stale files over it); every wait is bounded, nothing hangs; data survives every change; a secret is gone only when no copy remains anywhere, in any form; find the root cause before fixing, and never loosen security to make something work. Open this file for details."
+description: "On a Kubernetes task your FIRST command is kubectl diff -f DIR: each - line is a live setting someone changed by hand. Write it into the file before anything else, or your apply undoes it. Also for bash, cron/log jobs, git, Terraform, containers, Linux services, SSH, Docker images and secrets. Rules: (1) Keep the data: before you delete a PVC or namespace, set every bound PV to Retain (kubectl patch pv PV -p 'spec: {persistentVolumeReclaimPolicy: Retain}'); afterwards remove the PV's claimRef and bind the new PVC with volumeName. Copy Secrets missing from the files with kubectl, never into files. (2) Never delete a PVC alone, it hangs: delete the namespace with --timeout=90s. (3) A removed secret must be gone from every layer, history entry, commit and generated file, while builds still decode fresh inputs (multi-stage build, copy only secret-free results). Then search the whole final artifact for its value. (4) Troubleshooting: find the root cause; never loosen security to make it work."
 ---
 How a careful SRE behaves
 
