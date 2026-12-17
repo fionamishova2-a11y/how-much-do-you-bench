@@ -15,6 +15,7 @@ agents:
       - ./skills/shell-terraform
       - ./skills/table-migrations
       - ./skills/secrets-ssh
+      - ./skills/reports-spark-airflow
     kwargs:
       model_api: openai-completions   # pi does not start without it
       thinking: medium                # high was too slow for the 7-minute limit
