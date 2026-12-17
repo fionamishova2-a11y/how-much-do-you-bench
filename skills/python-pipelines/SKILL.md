@@ -1,6 +1,6 @@
 ---
 name: python-pipelines
-description: "Use for Python ETL, DuckDB pipelines, file exports, rerunnable jobs, database migrations, temporal transformations and pipeline performance. Key rules: publish files atomically (write a temp file in the same directory, then os.replace) so a failed run keeps the previous output; reruns create no duplicates; use explicit input dates, not the system date; transactions for related DB changes. Time is local: decide which time zone a day or hour belongs to before grouping, and remember that days are not always 24 hours."
+description: "Use for Python ETL, DuckDB pipelines, file exports, rerunnable jobs, database migrations, temporal transformations and pipeline performance. Key rules: publish files atomically (write a temp file in the same directory, then os.replace) so a failed run keeps the previous output; reruns create no duplicates; use the date or month given as input, not the system date; transactions for related DB changes. Time is local: convert UTC to each location's own named zone (Europe/Brussels, not a fixed +1 or +2 offset) before you take the date or hour; days are not always 24 hours. Speed: read only the partition or rows you need instead of loading everything; a missing day or empty input still writes a valid, empty result."
 ---
 
 ## Pipeline contracts
