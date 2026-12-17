@@ -1,6 +1,6 @@
 ---
 name: infra
-description: Use for bash scripts, cron/log jobs, Terraform/OpenTofu, Kubernetes manifests or kubectl, Dockerfiles and image builds, and secrets in builds or deployments.
+description: "Use for bash scripts, cron/log jobs, Terraform/OpenTofu, Kubernetes/kubectl, Dockerfiles, image builds and secrets. KEY RULE: the live system can differ from the files (someone changed it by hand). Before you apply or copy anything, compare live vs files (kubectl get <obj> -o yaml vs the file, kubectl diff, terraform plan) and keep the LIVE values; put them into the files too. Never apply stale files over live settings. Never block: --timeout=60s on waits, --wait=false on deletes."
 ---
 General
 - Read every existing file the task names before editing. Keep changes minimal; do not touch what the task says must stay.
