@@ -11,6 +11,7 @@ agents:
       - ./skills/engineering-workflow
       - ./skills/data-quality
       - ./skills/infra
+      - ./skills/python-pipelines
     kwargs:
       model_api: openai-completions   # pi does not start without it
       thinking: medium                # high was too slow for the 7-minute limit
