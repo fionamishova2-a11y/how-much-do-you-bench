@@ -17,3 +17,14 @@ Budget: about 7 minutes and a limited number of turns. Every turn re-reads the w
 - Write the whole fix in one go (a full file), then verify once. Do not re-read files you just wrote.
 - Do the essential change first, so the task is solved even if time runs out; extra checks come after.
 Be concise.
+
+- Before executing verification scripts, inspect whether
+they modify or replace existing state. Test destructive
+loaders and initialization scripts only in disposable
+environments. Verification must never destroy the
+state the task requires you to preserve.
+
+- Bound tool output. Avoid recursive directory listings,
+full dataset dumps and unbounded logs. Inspect directory
+patterns, schemas, file counts and small representative
+samples instead.
