@@ -47,3 +47,20 @@ description: "Use for Python ETL, DuckDB pipelines, file exports, rerunnable job
   types, defaults and constraints.
 - Verify key sets and values, not just row counts.
 - Use transactions and verify migration idempotency.
+
+## Performance and empty inputs
+- Apply partition pruning, predicate pushdown and column
+  projection before loading large datasets.
+- Avoid scanning unrelated partitions and files.
+- Preserve output values, schema, ordering and semantics
+  when optimizing existing pipelines.
+- Handle missing partitions, empty files, zero matching
+  records and valid periods without activity.
+- Empty DataFrames must retain the expected columns
+  and appropriate data types.
+- Produce the required valid empty or zero-valued report
+  rather than raising missing-column errors.
+- Compare optimized outputs against original outputs
+  for populated, empty and boundary cases.
+- Measure performance after verifying correctness.
+
