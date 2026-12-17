@@ -24,7 +24,25 @@ loaders and initialization scripts only in disposable
 environments. Verification must never destroy the
 state the task requires you to preserve.
 
-- Bound tool output. Avoid recursive directory listings,
+<!-- - Bound tool output. Avoid recursive directory listings,
 full dataset dumps and unbounded logs. Inspect directory
 patterns, schemas, file counts and small representative
 samples instead.
+
+- Never execute a destructive loader against live state
+  that the task requires preserving. Test on a disposable
+  database in an isolated environment.
+
+- A destination schema change does not imply a source
+  schema change. Inspect input headers and explicitly map
+  source fields to destination fields. -->
+  - Inspect verification scripts before execution. Test
+  destructive loaders and initialization scripts only in
+  isolated environments; never overwrite required live state.
+
+- Bound filesystem discovery and tool output. Avoid
+  recursive listings and dataset dumps; use file counts,
+  directory patterns and representative samples.
+
+- Preserve source input contracts when destination schemas
+  change. Inspect headers and map fields explicitly.

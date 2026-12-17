@@ -48,7 +48,7 @@ description: "Use for Python ETL, DuckDB pipelines, exports, reruns, migrations,
 - Verify key sets and values, not just row counts.
 - Use transactions and verify migration idempotency.
 
-## Performance and empty inputs
+<!-- ## Performance and empty inputs
 - Apply partition pruning, predicate pushdown and column
   projection before loading large datasets.
 - Avoid scanning unrelated partitions and files.
@@ -63,4 +63,17 @@ description: "Use for Python ETL, DuckDB pipelines, exports, reruns, migrations,
 - Compare optimized outputs against original outputs
   for populated, empty and boundary cases.
 - Measure performance after verifying correctness.
-
+ -->
+## Performance and empty inputs
+- Construct requested partition paths directly when known.
+- Avoid recursive discovery and unrelated file scans.
+- Push filters and column projections into Parquet scans.
+- Use Hive partition predicates or PyArrow dataset filters.
+- Aggregate before materializing large intermediate results.
+- Handle absent partitions and zero matching rows with
+  correctly typed empty results.
+- Preserve output values, schema, ordering and semantics.
+- Do not silently hide corrupted files or permission errors.
+- Compare populated, empty and boundary outputs against
+  the original implementation.
+- Measure performance after verifying correctness.
