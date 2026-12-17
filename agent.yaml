@@ -12,6 +12,7 @@ agents:
       - ./skills/data-quality
       - ./skills/infra
       - ./skills/python-pipelines
+      - ./skills/shell-terraform
     kwargs:
       model_api: openai-completions   # pi does not start without it
       thinking: medium                # high was too slow for the 7-minute limit
