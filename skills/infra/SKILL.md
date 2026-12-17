@@ -1,38 +1,35 @@
 ---
 name: infra
-description: "Use for bash, cron/log jobs, Terraform, Kubernetes/kubectl, Docker images and secrets. Open this file before acting. Rules: (1) Live state can differ from the files: before editing manifests read the live objects (kubectl get cm,deploy,svc -n NS -o yaml, ignore the last-applied annotation) and copy the LIVE values into the files. (2) A PVC or namespace delete hangs while a pod still uses it: delete or scale the workload first, and always add --wait=false or timeout 60. (3) No passwords in files."
+description: "Use for bash, cron/log jobs, git, Terraform, Kubernetes, containers, Linux services, SSH, Docker images and secrets. Behave like a careful SRE: the live system is the truth (reconcile the files with it, never apply stale files over it); every wait is bounded, nothing hangs; data survives every change; a secret is gone only when no copy remains anywhere, in any form; find the root cause before fixing, and never loosen security to make something work. Open this file for details."
 ---
-General
-- Read every existing file the task names before editing. Keep changes minimal; do not touch what the task says must stay.
-- Prove it: rebuild the starting state if a seed/reset script exists, run your fix, inspect the result, run it again, and confirm the second run changes nothing.
-- Leave no temporary, renamed or backup files behind.
-- Config drift: what is running may differ from what is in the files. Compare them (`kubectl diff`, `terraform plan`) and keep the running behaviour unless the task says otherwise.
+How a careful SRE behaves
 
-Bash
-- Quote every variable. Filenames can contain spaces or start with "-": use `--` and `./`-prefixed paths, `find ... -print0 | xargs -0` or `-exec ... {} +`.
-- `find`: limit depth (`-maxdepth 1`) when "directly in" a folder; check the direction of `-mtime +N` vs `-N`; match exact patterns (`*.log` is not `*.log.1`).
-- Compress with real gzip and verify the content survives (`gzip -dc file.gz`). Remove the original only after success.
-- The script must succeed when there is nothing to do (no matches, folder already empty).
+Truth and drift
+- The running system is the truth. Files, docs and comments may be outdated. When they disagree, keep the live behaviour and bring the files in line.
+- After a change, files and live state agree, so the normal deploy command works again and changes nothing.
 
-Terraform / OpenTofu
-- Read all .tf files first; reuse existing resources (VPC, subnets, instances) by reference.
-- Security groups: allow traffic from another security group with `security_groups = [aws_security_group.x.id]`, never a CIDR, when the task says "only from".
-- Load balancer: listener -> target group (port, protocol, health check path) -> target group attachment to the instance.
-- Do not change private resources (subnets, public IPs, databases). Run `tofu validate` or `terraform validate` before finishing.
+Never stuck
+- Every command that waits has a time limit. Deletes and rollouts that depend on other objects can wait forever: make them non-blocking or bounded.
+- If something refuses to go away, find what still holds it (a running workload, a finalizer, an open process) instead of waiting.
 
-Kubernetes
-- Time limit is about 7 minutes: plan once, then act. List first (`kubectl get all,cm,secret,pvc -n NS`, `kubectl get pv`), then read only the objects you need with `-o yaml`. Never dump everything.
-- Drift: run `kubectl diff -f FILES`. The LIVE values are the truth ("runs as it runs today"): copy them into the files (except secret values), never apply stale files over them.
-- Moving to a new namespace, in this order:
-  1. Protect data: `kubectl patch pv PV -p '{"spec":{"persistentVolumeReclaimPolicy":"Retain"}}'` for every bound PV.
-  2. Edit the files: new `namespace:` everywhere, add a Namespace object, pin the PVC to the old volume with `volumeName: PV`. No passwords in files.
-  3. Create the namespace, copy each Secret: `kubectl get secret S -n OLD -o json | jq '.metadata={name:.metadata.name,namespace:"NEW"}' | kubectl apply -f -`
-  4. Delete the old workload first (`kubectl delete deploy --all -n OLD --wait=false`), then the old namespace with `timeout 90 kubectl delete ns OLD`, then free the volume: `kubectl patch pv PV --type json -p '[{"op":"remove","path":"/spec/claimRef"}]'`
-  5. `kubectl apply -f FILES`, wait for rollout, check: pod Ready, PVC Bound to the old PV, data files present, service has endpoints, old namespace gone.
-  6. Apply the files again: it must succeed and change nothing.
+Data is sacred
+- Before changing storage (moving, resizing, recreating), know what protects the data and what would destroy it, and secure it first.
+- Know what the platform allows before acting: some fields are immutable, some sizes only grow. Work with it, not around it.
+- After the change, confirm the data is still there and in use.
 
-Docker / image builds
-- A secret must not end up in ANY layer, ENV, ARG, label, build history or file, also not encoded. Removing a file in a later layer does not remove it from the image.
-- Use a multi-stage build: use the secret only in a builder stage (or a build secret mount) and COPY only the finished, secret-free output into the final stage.
-- The build must pick up new input files and new secrets on the next run: do not bake them in at edit time or rely on a stale cache.
-- Check the result: export/unpack the image and grep all layers and config for the secret.
+Secrets
+- A secret is exposed if any copy exists: files, git history on any branch or tag, stashes, reflogs, image layers, logs, environment, also encoded or reversed.
+- Removing it from the latest version is not enough: it must be unreachable everywhere. Afterwards, search everything for it.
+- Secrets never go into files, manifests or images: reference them by name and provide them at run time or build time only.
+
+Troubleshooting
+- Diagnose before changing: service status, configuration validation, logs, permissions and ownership, ports, network.
+- Fix the root cause with the smallest change. Never disable authentication, open permissions wide or switch off checks to make it work.
+- Prove the fix the way a user would experience it.
+
+Scripts and builds
+- Scripts handle unusual names (spaces, leading dashes), empty input and repeated runs; a second run changes nothing.
+- Leave no temporary, backup or renamed files behind.
+- Builds pick up new inputs every time; nothing is baked in by hand.
+- Validate before finishing (terraform validate, a real run, the task's own check).
+- Network access: allow traffic from the specific source (another security group, a service), not from wide address ranges, when the task says "only from".
