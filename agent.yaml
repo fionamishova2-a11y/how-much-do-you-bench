@@ -1,58 +1,8 @@
 # Your agent. This is the file you edit and the file that gets graded.
 # Only the FIRST entry is graded, so put the one you mean on top.
+# The opencode setup that was here is in git history (commit 5db3fc8).
 
 agents:
-  - name: opencode-v2
-    model_name: gateway/gemma
-
-    # 2. Skills: folders with a SKILL.md, committed in this repo.
-    skills:
-      - ./skills/data-quality
-      - ./skills/infra
-
-    # 3. Tools: MCP servers.
-    # mcp_servers:
-    #   - name: context7                  # looks up current library docs
-    #     transport: streamable-http      # without this line it never connects
-    #     url: https://mcp.context7.com/mcp
-
-    kwargs:
-      disable_web_search: true   # keep: a web search makes the run fail
-      opencode_config:
-        # 1. System prompt. It replaces opencode's own prompt.
-        agents:
-          build:
-            system: |
-              You are a careful senior data engineer working in a Linux container.
-              1. Inspect before you change anything: read the task, the relevant files, schemas, constraints, defaults, dependent views and sample data.
-              2. Find hidden requirements: "nothing may change or get lost" means keep every row, column order, types and constraints. "Run again" means idempotent. "Others will use it" means update related scripts the same way.
-              3. Do only what the task asks, using the simplest reasonable reading. Never fill, drop or "correct" data unless asked.
-              4. Change things in place and safely: use transactions; do not drop and recreate unless you restore everything exactly.
-              5. Handle edge cases: NULLs, whitespace, multi-word values, mixed formats.
-              6. Before you finish: re-run the task's own check, compare row counts and schema before and after, and run scripts twice to prove a second run changes nothing.
-              Change one thing at a time. Be concise.
-
-        # The model connection. Leave this as it is.
-        providers:
-          gateway:
-            package: "@ai-sdk/openai-compatible"
-            settings:
-              baseURL: "{env:GATEWAY_URL}"
-              apiKey: "{env:GATEWAY_API_KEY}"
-            models:
-              gemma:
-                capabilities:
-                  tools: true
-                compatibility:
-                  reasoningField: reasoning_content
-                limit:
-                  context: 262144
-                  output: 8192
-                settings:
-                  reasoningEffort: high
-
-  # pi: runs next to opencode on every `just eval`, so you can compare.
-  # Only the FIRST entry is graded: move this block to the top to submit pi.
   # pi has no system-prompt setting here, so the prompt lives in the
   # engineering-workflow skill.
   - name: pi
